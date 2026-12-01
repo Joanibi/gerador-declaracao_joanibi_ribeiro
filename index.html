@@ -220,11 +220,11 @@
     <div id="documento-wrapper">
         <div id="documento-escala">
             <div id="documento-pdf">
-                <!-- Brasão: Wikimedia Commons. Se falhar, tenta brasao.png na mesma pasta; se também falhar, some. -->
+                <!-- Brasão: troque o endereço em src se a imagem estiver em outro lugar. Se não carregar, a imagem some e o PDF sai normal. -->
                 <img class="doc-brasao" id="brasao" crossorigin="anonymous"
-                     src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Coat_of_arms_of_Brazil.svg/640px-Coat_of_arms_of_Brazil.svg.png"
+                     src="brasao.png"
                      alt="Brasão da República"
-                     onerror="if(!this.dataset.reserva){this.dataset.reserva='1';this.removeAttribute('crossorigin');this.src='brasao.png';}else{this.style.display='none';window.ajustarEscala&&ajustarEscala();}"
+                     onerror="this.style.display='none';window.ajustarEscala&&ajustarEscala();"
                      onload="window.ajustarEscala&&ajustarEscala();">
                 <div class="doc-titulo">DECLARAÇÃO</div>
                 <p class="doc-texto" id="prev-texto"></p>
