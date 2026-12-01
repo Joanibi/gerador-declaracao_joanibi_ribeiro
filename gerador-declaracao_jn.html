@@ -1,0 +1,495 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gerador de Declaração</title>
+
+    <meta name="description" content="Preencha seus dados e gere sua declaração em PDF.">
+
+    <!-- Biblioteca de geração de PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 760px;
+            margin: 20px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,.07);
+        }
+
+        h1 {
+            font-size: 23px;
+            color: #1e3a5f;
+            margin-top: 0;
+        }
+
+        .subtitulo {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .campo {
+            min-width: 0;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus, textarea:focus {
+            border-color: #2563eb;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .obrigatorio {
+            color: #dc2626;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .btn:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        .info {
+            margin-top: 15px;
+            color: #64748b;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .preview-titulo {
+            margin: 35px auto 15px;
+            max-width: 760px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #1e3a5f;
+        }
+
+        #documento-wrapper {
+            width: 100%;
+            max-width: 760px;
+            margin: auto;
+            overflow: auto;
+            background: white;
+            box-shadow: 0 3px 12px rgba(0,0,0,.08);
+        }
+
+        #documento-pdf {
+            width: 100%;
+            min-height: 297mm;
+            padding: 25mm;
+            background: white;
+            color: black;
+            font-family: "Times New Roman", serif;
+            font-size: 12pt;
+            line-height: 1.7;
+        }
+
+        .doc-titulo {
+            text-align: center;
+            font-size: 16pt;
+            font-weight: bold;
+            margin-bottom: 45px;
+        }
+
+        .doc-texto {
+            text-align: justify;
+            text-indent: 40px;
+            margin-bottom: 25px;
+        }
+
+        .doc-local-data {
+            text-align: right;
+            margin-top: 55px;
+            margin-bottom: 75px;
+        }
+
+        .doc-assinatura {
+            text-align: center;
+            margin-top: 40px;
+            page-break-inside: avoid;
+        }
+
+        .linha-assinatura {
+            width: 320px;
+            max-width: 100%;
+            border-top: 1px solid black;
+            margin: auto auto 8px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 18px;
+                margin-top: 5px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full {
+                grid-column: auto;
+            }
+
+            #documento-pdf {
+                width: 210mm;
+                min-height: 297mm;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Gerador de Declaração</h1>
+
+    <p class="subtitulo">
+        Preencha os dados abaixo para gerar sua declaração em PDF.
+    </p>
+
+    <div class="grid">
+
+        <div class="campo full">
+            <label>Nome completo <span class="obrigatorio">*</span></label>
+            <input id="nome" type="text" placeholder="Nome completo">
+        </div>
+
+        <div class="campo">
+            <label>Nacionalidade *</label>
+            <input id="nacionalidade" type="text" value="brasileiro(a)">
+        </div>
+
+        <div class="campo">
+            <label>Estado civil *</label>
+            <input id="estadoCivil" type="text" placeholder="Ex.: solteiro(a)">
+        </div>
+
+        <div class="campo">
+            <label>Profissão *</label>
+            <input id="profissao" type="text" placeholder="Sua profissão">
+        </div>
+
+        <div class="campo">
+            <label>RG e órgão expedidor *</label>
+            <input id="rg" type="text" placeholder="Ex.: 0000000 SSP/SC">
+        </div>
+
+        <div class="campo">
+            <label>CPF *</label>
+            <input id="cpf" type="text" placeholder="000.000.000-00">
+        </div>
+
+        <div class="campo">
+            <label>Cidade e Estado *</label>
+            <input id="cidadeUf" type="text" placeholder="Ex.: Gaspar - SC">
+        </div>
+
+        <div class="campo full">
+            <label>Endereço completo *</label>
+            <input id="endereco" type="text"
+                placeholder="Rua, número, bairro, CEP, cidade e UF">
+        </div>
+
+        <div class="campo full">
+            <label>Finalidade da declaração</label>
+            <textarea id="finalidade">as informações pessoais e de endereço acima descritas são verdadeiras, bem como resido no referido endereço.</textarea>
+        </div>
+
+    </div>
+
+    <button class="btn" id="btnPDF" onclick="baixarPDF()">
+        BAIXAR DECLARAÇÃO EM PDF
+    </button>
+
+    <p class="info">
+        Seus dados são utilizados somente para gerar o documento neste navegador.
+    </p>
+
+</div>
+
+<div class="preview-titulo">
+    Pré-visualização da declaração
+</div>
+
+<div id="documento-wrapper">
+
+    <div id="documento-pdf">
+
+        <div class="doc-titulo">DECLARAÇÃO</div>
+
+        <p class="doc-texto">
+            Eu, <strong id="prev-nome">[NOME COMPLETO]</strong>,
+            <span id="prev-nacionalidade">brasileiro(a)</span>,
+            <span id="prev-estadoCivil">[ESTADO CIVIL]</span>,
+            <span id="prev-profissao">[PROFISSÃO]</span>,
+            portador(a) da Cédula de Identidade RG nº
+            <strong id="prev-rg">[RG]</strong>
+            e inscrito(a) no CPF sob o nº
+            <strong id="prev-cpf">[CPF]</strong>,
+            residente e domiciliado(a) na
+            <span id="prev-endereco">[ENDEREÇO COMPLETO]</span>,
+            <strong>DECLARO</strong>, para os devidos fins de direito
+            e sob as penas da lei (art. 299 do Código Penal), que
+            <span id="prev-finalidade">as informações pessoais e de endereço acima descritas são verdadeiras, bem como resido no referido endereço.</span>
+        </p>
+
+        <p class="doc-texto">
+            Por ser expressão da verdade, firmo a presente declaração
+            para que surta seus efeitos legais.
+        </p>
+
+        <div class="doc-local-data">
+            <span id="prev-cidadeUf">[CIDADE - UF]</span>,
+            <span id="prev-data"></span>.
+        </div>
+
+        <div class="doc-assinatura">
+
+            <div class="linha-assinatura"></div>
+
+            <strong id="prev-nome-assinatura">[NOME COMPLETO]</strong>
+
+            <br>
+
+            CPF: <span id="prev-cpf-assinatura">[CPF]</span>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    // Atualiza a data
+    function definirDataAtual() {
+
+        const hoje = new Date();
+
+        document.getElementById("prev-data").textContent =
+            hoje.toLocaleDateString("pt-BR", {
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            });
+    }
+
+    // Atualiza a declaração conforme preenchimento
+    function atualizarDoc() {
+
+        const campos = {
+            nome: ["prev-nome", "prev-nome-assinatura"],
+            nacionalidade: ["prev-nacionalidade"],
+            estadoCivil: ["prev-estadoCivil"],
+            profissao: ["prev-profissao"],
+            rg: ["prev-rg"],
+            cpf: ["prev-cpf", "prev-cpf-assinatura"],
+            endereco: ["prev-endereco"],
+            cidadeUf: ["prev-cidadeUf"],
+            finalidade: ["prev-finalidade"]
+        };
+
+        const padroes = {
+            nome: "[NOME COMPLETO]",
+            nacionalidade: "brasileiro(a)",
+            estadoCivil: "[ESTADO CIVIL]",
+            profissao: "[PROFISSÃO]",
+            rg: "[RG]",
+            cpf: "[CPF]",
+            endereco: "[ENDEREÇO COMPLETO]",
+            cidadeUf: "[CIDADE - UF]",
+            finalidade: "[FINALIDADE]"
+        };
+
+        Object.keys(campos).forEach(id => {
+
+            let valor = document.getElementById(id).value.trim();
+
+            campos[id].forEach(prevId => {
+
+                const elemento = document.getElementById(prevId);
+
+                elemento.textContent =
+                    valor || padroes[id];
+
+                if (id === "nome") {
+                    elemento.textContent =
+                        valor ? valor.toUpperCase() : padroes[id];
+                }
+
+            });
+
+        });
+    }
+
+    // Observa alterações nos campos
+    document.querySelectorAll("input, textarea").forEach(campo => {
+        campo.addEventListener("input", atualizarDoc);
+    });
+
+    // Gera PDF
+    async function baixarPDF() {
+
+        const obrigatorios = [
+            "nome",
+            "nacionalidade",
+            "estadoCivil",
+            "profissao",
+            "rg",
+            "cpf",
+            "cidadeUf",
+            "endereco"
+        ];
+
+        const vazio = obrigatorios.find(id =>
+            !document.getElementById(id).value.trim()
+        );
+
+        if (vazio) {
+            alert("Preencha todos os campos obrigatórios.");
+            document.getElementById(vazio).focus();
+            return;
+        }
+
+        if (typeof html2pdf === "undefined") {
+            alert("Não foi possível carregar a biblioteca PDF. Verifique sua internet.");
+            return;
+        }
+
+        atualizarDoc();
+
+        const elemento = document.getElementById("documento-pdf");
+        const botao = document.getElementById("btnPDF");
+
+        const nome = document.getElementById("nome").value
+            .trim()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-zA-Z0-9_-]/g, "_");
+
+        const opcoes = {
+            margin: 0,
+            filename: "Declaracao_" + nome + ".pdf",
+
+            image: {
+                type: "jpeg",
+                quality: 0.98
+            },
+
+            html2canvas: {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: "#ffffff",
+                scrollY: 0
+            },
+
+            jsPDF: {
+                unit: "mm",
+                format: "a4",
+                orientation: "portrait"
+            },
+
+            pagebreak: {
+                mode: ["css", "legacy"]
+            }
+        };
+
+        try {
+
+            botao.disabled = true;
+            botao.textContent = "GERANDO PDF...";
+
+            await html2pdf()
+                .set(opcoes)
+                .from(elemento)
+                .save();
+
+        } catch (erro) {
+
+            console.error(erro);
+            alert("Erro ao gerar o PDF. Tente novamente.");
+
+        } finally {
+
+            botao.disabled = false;
+            botao.textContent = "BAIXAR DECLARAÇÃO EM PDF";
+
+        }
+    }
+
+    definirDataAtual();
+    atualizarDoc();
+
+</script>
+
+</body>
+</html>
